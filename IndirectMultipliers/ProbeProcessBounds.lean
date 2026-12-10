@@ -111,7 +111,7 @@ theorem process_drift_bias (μ : Measure Ω) [IsProbabilityMeasure μ]
     (hrelation : p₀ = 1 - Real.exp (-β * q₀)) :
     |(∫ ω, processDecoder β mark K ω ∂μ) - q₀| ≤
       ρ ^ (K + 1) / (β * ((K : ℝ) + 1) * (1 - ρ)) +
-        v * (2 - ρ) / (2 * (1 - ρ)^2) := by
+        v * min ((K : ℝ) * (K + 3) / 4) ((2 - ρ) / (2 * (1 - ρ)^2)) := by
   rw [process_decoder_mean μ mark hmark p hcond β hβ K]
   exact capped_harmonic_drift_binary β v ρ p₀ q₀ p K
     hβ hv hρ₀ hρ₁ hp₀ hp hδ hrelation

@@ -21,6 +21,19 @@ private theorem driftSeries_succ (ρ : ℝ) (K : ℕ) :
     driftSeries ρ (K + 1) = driftSeries ρ K + ρ ^ K * ((K : ℝ) + 2) := by
   simp [driftSeries, Finset.sum_range_succ]
 
+/-- Retaining the probe cap gives a bound independent of the marking scale. -/
+theorem drift_series_cap_bound (ρ : ℝ) (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1)
+    (K : ℕ) : driftSeries ρ K ≤ (K : ℝ) * (K + 3) / 2 := by
+  induction K with
+  | zero => simp [driftSeries]
+  | succ K ih =>
+      rw [driftSeries_succ]
+      have hpow : ρ ^ K ≤ 1 := pow_le_one₀ hρ₀ hρ₁
+      have hterm := mul_le_mul_of_nonneg_right hpow
+        (show (0 : ℝ) ≤ (K : ℝ) + 2 by positivity)
+      push_cast
+      linarith
+
 /-- Exact finite geometric derivative identity. -/
 private theorem driftSeries_identity (ρ : ℝ) (K : ℕ) :
     (1 - ρ)^2 * driftSeries ρ K +
@@ -303,13 +316,17 @@ theorem capped_harmonic_drift_bias (β v ρ p₀ q₀ bK : ℝ)
     (hδ : ∀ j, |p j - p₀| ≤ β * v * ((j : ℝ) + 1))
     (htrunc : |stationaryHarmonic β p₀ K - q₀| ≤ bK) :
     |cappedHarmonic β p K - q₀| ≤
-      bK + v * (2 - ρ) / (2 * (1 - ρ)^2) := by
+      bK + v * min ((K : ℝ) * (K + 3) / 4) ((2 - ρ) / (2 * (1 - ρ)^2)) := by
   have hfinite := capped_harmonic_drift_finite β v ρ p₀ p
     hβ hv hρ₀ hp₀ hp hδ K
-  have hseries := drift_series_bound ρ hρ₀ hρ₁ K
-  have hscaled : v / 2 * driftSeries ρ K ≤
-      v / 2 * ((2 - ρ) / (1 - ρ)^2) :=
-    mul_le_mul_of_nonneg_left hseries (div_nonneg hv (by norm_num))
+  have hcoeff : driftSeries ρ K / 2 ≤
+      min ((K : ℝ) * (K + 3) / 4) ((2 - ρ) / (2 * (1 - ρ)^2)) := by
+    apply le_min
+    · linarith [drift_series_cap_bound ρ hρ₀ hρ₁.le K]
+    · calc
+        _ ≤ ((2 - ρ) / (1 - ρ)^2) / 2 :=
+          div_le_div_of_nonneg_right (drift_series_bound ρ hρ₀ hρ₁ K) (by norm_num)
+        _ = _ := by rw [div_div, mul_comm ((1 - ρ)^2) 2]
   calc
     |cappedHarmonic β p K - q₀| =
         |(cappedHarmonic β p K - stationaryHarmonic β p₀ K) +
@@ -317,12 +334,8 @@ theorem capped_harmonic_drift_bias (β v ρ p₀ q₀ bK : ℝ)
     _ ≤ |cappedHarmonic β p K - stationaryHarmonic β p₀ K| +
           |stationaryHarmonic β p₀ K - q₀| := abs_add_le _ _
     _ ≤ v / 2 * driftSeries ρ K + bK := add_le_add hfinite htrunc
-    _ ≤ v / 2 * ((2 - ρ) / (1 - ρ)^2) + bK :=
-      add_le_add_right hscaled _
-    _ = bK + v * (2 - ρ) / (2 * (1 - ρ)^2) := by
-      have hne : 1 - ρ ≠ 0 := ne_of_gt (sub_pos.mpr hρ₁)
-      field_simp
-      ring
+    _ = bK + v * (driftSeries ρ K / 2) := by ring
+    _ ≤ _ := add_le_add_left (mul_le_mul_of_nonneg_left hcoeff hv) _
 
 /-- The manuscript's explicit capped drift-bias bound, using the stationary
 harmonic series identity. -/
@@ -336,7 +349,7 @@ theorem capped_harmonic_drift_bias_explicit (β v ρ p₀ q₀ : ℝ)
       (fun n : ℕ => p₀ ^ (n + 1) / (β * ((n : ℝ) + 1))) q₀) :
     |cappedHarmonic β p K - q₀| ≤
       ρ ^ (K + 1) / (β * ((K : ℝ) + 1) * (1 - ρ)) +
-        v * (2 - ρ) / (2 * (1 - ρ)^2) := by
+        v * min ((K : ℝ) * (K + 3) / 4) ((2 - ρ) / (2 * (1 - ρ)^2)) := by
   have htrunc := stationary_harmonic_truncation β p₀ ρ q₀ K
     hβ hp₀.1 hp₀.2 hρ₁ hseries
   exact capped_harmonic_drift_bias β v ρ p₀ q₀
@@ -382,7 +395,7 @@ theorem capped_harmonic_drift_binary (β v ρ p₀ q₀ : ℝ)
     (hrelation : p₀ = 1 - Real.exp (-β * q₀)) :
     |cappedHarmonic β p K - q₀| ≤
       ρ ^ (K + 1) / (β * ((K : ℝ) + 1) * (1 - ρ)) +
-        v * (2 - ρ) / (2 * (1 - ρ)^2) := by
+        v * min ((K : ℝ) * (K + 3) / 4) ((2 - ρ) / (2 * (1 - ρ)^2)) := by
   have hseries := harmonic_hasSum_of_exponential_marking β ρ p₀ q₀
     hβ hp₀ hρ₁ hrelation
   exact capped_harmonic_drift_bias_explicit β v ρ p₀ q₀ p K

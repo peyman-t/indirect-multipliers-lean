@@ -2,6 +2,8 @@
 
 This repository accompanies *Distributed Optimization under Aggregated Resource Feedback: Identifiability, Compositional Encoding, and Convergence* by Peyman Teymoori. It gives Lean 4 counterparts for the paper’s 17 numbered results. The [library entry point](IndirectMultipliers.lean) imports the formal developments.
 
+The [versioned research artifacts](https://github.com/peyman-t/indirect-multipliers-lean/releases/tag/tcns-artifacts-v2) include the reproducibility companion, E1–E6 code and measurements, the extended E5 comparisons and both GPU follow-ups.
+
 ## Check the proofs
 
 Install [Elan](https://github.com/leanprover/elan) and Git. From a checkout of this repository run:
@@ -31,7 +33,7 @@ The links give entry points into the formal arguments. Closely related claims so
 | Theorem 14 | Finite-time expected restricted saddle gap from an adapted projected recursion with explicit conditional moment bounds. | [Expected gap](IndirectMultipliers/ConvergenceContinuousOn.lean), [adaptedness](IndirectMultipliers/ProjectionFiltration.lean), [coordinate representation](IndirectMultipliers/FlattenedOperator.lean) |
 | Corollary 14a | Scalar-to-vector moment substitution, target-gap horizon and aggregation of expected scalar payloads. | [Generic budget implication](IndirectMultipliers/ChannelGapBudget.lean), [payload sums](IndirectMultipliers/FeedbackVolume.lean) |
 | Corollary 15 | Objective deficit, constraint violation and the strong-concavity distance bound for the product allocation model. | [Product-domain corollary](IndirectMultipliers/ProductCorollary.lean), [quadratic growth](IndirectMultipliers/StrongGrowth.lean) |
-| Theorem 16 | Capped decoder bias under conditional probe drift, the second-moment bound and expected probe count. | [Drift bias](IndirectMultipliers/ProbeDriftUniform.lean), [process moments and probes](IndirectMultipliers/ProbeProcessBounds.lean) |
+| Theorem 16 | Capped decoder bias under conditional probe drift with both finite-cap and cap-independent coefficients, the second-moment bound and expected probe count. | [Finite sum and drift bias](IndirectMultipliers/ProbeDrift.lean), [process moments and probes](IndirectMultipliers/ProbeProcessBounds.lean) |
 
 ## Scope of the check
 
