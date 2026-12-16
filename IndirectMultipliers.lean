@@ -13,6 +13,7 @@ import IndirectMultipliers.EncodedDynamicsExample
 import IndirectMultipliers.Quantization
 import IndirectMultipliers.QuantizationAttainment
 import IndirectMultipliers.StochasticRounding
+import IndirectMultipliers.SaturatedRounding
 import IndirectMultipliers.RoundingCapacity
 import IndirectMultipliers.Algebra
 import IndirectMultipliers.PriceRepresentation
@@ -111,3 +112,6 @@ import IndirectMultipliers.ProjectionFiltration
 import IndirectMultipliers.SaddleJensen
 import IndirectMultipliers.SaddleFirstOrder
 import IndirectMultipliers.SaddleDirectional
+import IndirectMultipliers.SharpAdaptive
+import IndirectMultipliers.ExactDrift
+import IndirectMultipliers.HardBudgetRestricted
